@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zona Laundry - Sistem Online</title>
+    <style>
+      :root {
+        --primary: #4da6ff;
+        --bg: #f4f7fb;
+        --text: #333;
+        --card: #fff;
+        --radius: 12px;
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        padding: 20px;
+      }
+
+      header {
+        text-align: center;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: var(--primary);
+        color: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .container {
+        max-width: 800px;
+        margin: auto;
+        background: var(--card);
+        padding: 20px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      h2 {
+        color: var(--primary);
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: var(--radius);
+        border: 1px solid #ccc;
+        font-size: 14px;
+      }
+
+      button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+
+      .admin-table th,
+      .admin-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+
+      .admin-table th {
+        background: #e9f5ff;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 20px;
+        color: #777;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Zona Laundry</h1>
+      <p>Cepat, Bersih, dan Wangi ✨</p>
+    </header>
+
+    <div class="container" id="loginSection">
+      <h2>Login</h2>
+      <label>Username</label>
+      <input type="text" id="username" />
+      <label>Password</label>
+      <input type="password" id="password" />
+      <button onclick="login()">Masuk</button>
+    </div>
+
+    <div class="container hidden" id="orderSection">
+      <h2>Pesan Laundry</h2>
+      <label>Nama</label>
+      <input type="text" id="nama" />
+      <label>Nomor HP</label>
+      <input type="text" id="hp" />
+      <label>Alamat</label>
+      <textarea id="alamat"></textarea>
+      <label>Paket Layanan</label>
+      <select id="paket">
+        <option value="Reguler - Rp7000/kg">Reguler - Rp7000/kg</option>
+        <option value="Express - Rp12000/kg">Express - Rp12000/kg</option>
+        <option value="Satuan - Rp5000/item">Satuan - Rp5000/item</option>
+      </select>
+      <label>Jadwal Pickup</label>
+      <input type="datetime-local" id="pickup" />
+      <label>Catatan Tambahan</label>
+      <textarea id="catatan"></textarea>
+      <button onclick="kirimPesanan()">Kirim Pesanan ke WhatsApp</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container hidden" id="adminSection">
+      <h2>Admin Dashboard</h2>
+      <p>Daftar Pesanan</p>
+      <table class="admin-table" id="adminTable">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>HP</th>
+            <th>Paket</th>
+            <th>Pickup</th>
+            <th>Alamat</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <footer>© 2025 Zona Laundry</footer>
+
+    <script>
+      const PHONE_NUMBER_WHATSAPP = "628123456789"; // ganti dengan nomor WA kamu
+      const adminUser = "admin";
+      const adminPass = "1234";
+
+      function login() {
+        const user = document.getElementById("username").value;
+        const pass = document.getElementById("password").value;
+
+        if (user === adminUser && pass === adminPass) {
+          document.getElementById("loginSection").classList.add("hidden");
+          document.getElementById("adminSection").classList.remove("hidden");
+          loadAdminTable();
+        } else {
+          localStorage.setItem("user", user);
+          document.getElementById("loginSection").classList.add("hidden");
+          document.getElementById("orderSection").classList.remove("hidden");
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem("user");
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("orderSection").classList.add("hidden");
+        document.getElementById("adminSection").classList.add("hidden");
+      }
+
+      function kirimPesanan() {
+        const nama = document.getElementById("nama").value;
+        const hp = document.getElementById("hp").value;
+        const alamat = document.getElementById("alamat").value;
+        const paket = document.getElementById("paket").value;
+        const pickup = document.getElementById("pickup").value;
+        const catatan = document.getElementById("catatan").value;
+
+        if (!nama || !hp || !alamat || !pickup) {
+          alert("Harap isi semua data!");
+          return;
+        }
+
+        const pesanan = { nama, hp, alamat, paket, pickup, catatan };
+        simpanPesanan(pesanan);
+
+        const msg = `Halo Zona Laundry! 👕\n\nSaya ingin pesan laundry:\n- Nama: ${nama}\n- HP: ${hp}\n- Alamat: ${alamat}\n- Paket: ${paket}\n- Jadwal Pickup: ${pickup}\n- Catatan: ${catatan}\n\nTerima kasih!`;
+
+        const waUrl = `https://wa.me/${PHONE_NUMBER_WHATSAPP}?text=${encodeURIComponent(
+          msg
+        )}`;
+        window.open(waUrl, "_blank");
+
+        alert("Pesanan telah dikirim ke WhatsApp!");
+        document.getElementById("nama").value = "";
+        document.getElementById("hp").value = "";
+        document.getElementById("alamat").value = "";
+        document.getElementById("catatan").value = "";
+      }
+
+      function simpanPesanan(pesanan) {
+        let data = JSON.parse(localStorage.getItem("pesanan")) || [];
+        data.push(pesanan);
+        localStorage.setItem("pesanan", JSON.stringify(data));
+      }
+
+      function loadAdminTable() {
+        const data = JSON.parse(localStorage.getItem("pesanan")) || [];
+        const tbody = document.querySelector("#adminTable tbody");
+        tbody.innerHTML = "";
+        data.forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td>${p.nama}</td>
+          <td>${p.hp}</td>
+          <td>${p.paket}</td>
+          <td>${p.pickup}</td>
+          <td>${p.alamat}</td>
+        `;
+          tbody.appendChild(tr);
+        });
+      }
+    </script>
+  </body>
+</html>
